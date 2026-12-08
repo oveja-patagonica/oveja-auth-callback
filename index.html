@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Oveja Patagónica · Callback</title>
+<style>
+  :root { --bg:#f7f7f5; --fg:#1c1c1a; --muted:#6b6b66; --box:#ffffff; --line:#dcdcd6; --accent:#2f6f4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --fg:#ececea; --muted:#9a9a94; --box:#1f1f1d; --line:#33332f; --accent:#6fbf93; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:40px 16px; }
+  h1 { font-size:20px; margin:0 0 8px; }
+  p { color:var(--muted); margin:0 0 16px; }
+  textarea { width:100%; box-sizing:border-box; min-height:120px; padding:12px; font:13px/1.4 ui-monospace, monospace; background:var(--box); color:var(--fg); border:1px solid var(--line); border-radius:8px; resize:vertical; }
+  button { margin-top:12px; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
+  .err { color:#c0392b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agente IG · Oveja Patagónica</h1>
+  <p id="msg">Esta página solo recibe la redirección del inicio de sesión de Meta. No guarda ni envía nada.</p>
+  <textarea id="code" readonly hidden></textarea>
+  <button id="copy" hidden>Copiar código</button>
+</main>
+<script>
+  (function () {
+    var q = new URLSearchParams(window.location.search);
+    var msg = document.getElementById('msg');
+    var box = document.getElementById('code');
+    var btn = document.getElementById('copy');
+    var code = q.get('code');
+    var err = q.get('error_description') || q.get('error_message') || q.get('error');
+    if (code) {
+      msg.textContent = 'Copia este código y canjéalo por el token antes de que venza (dura pocos minutos y sirve una sola vez).';
+      box.value = code; box.hidden = false; btn.hidden = false;
+      btn.onclick = function () {
+        box.select();
+        try { navigator.clipboard.writeText(code); } catch (e) { document.execCommand('copy'); }
+        btn.textContent = 'Copiado';
+      };
+      // Saca el código de la barra de direcciones y del historial.
+      history.replaceState(null, '', window.location.pathname);
+    } else if (err) {
+      msg.textContent = 'Meta devolvió un error: ' + err;
+      msg.className = 'err';
+    }
+  })();
+</script>
+</body>
+</html>
